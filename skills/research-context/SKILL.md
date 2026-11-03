@@ -43,22 +43,6 @@ metadata:
 - Postprocess: output a summary of modifications to the user.
 
 
-## Instructions for Conversation Summary
-
-- Precondition: semantics relevant are included in the user input such as:
-  - "Please summarize the conversation. "
-- Operations:
-  - Go through the whole conversation and make an abstract consisting of a few sentences.
-  - Figure out the main topics covered by this conversation.
-  - Regarding to each covered topic, find the key points emmerging from the conversation.
-  - Gather all relevant information corresponding to each key point based on materials from the conversation.
-  - Based on the aforementioned abstract, main topics, key points, and relevant information, generate a summary of the conversation in a structural and informative manner.
-  - Make a table of contents for this summary and add it to the beginning of the summary.
-- Postprocess: output a summary of the conversation to the user.
-  - If a path is provided, save the summary to the path in a markdown format.
-  - Otherwise, output the summary directly in your response.
-
-
 ## Instructions for Minor Modifications
 
 - Precondition: semantics relevant are included in the user input such as:
@@ -79,11 +63,36 @@ metadata:
   - Apply the modification to the target document in-place.
 
 
-## Instructions for Outline-Level Summary
+## Instrutions for Summary
+
+
+For all kinds of summaries,
+
+- Save all user prompts with prompt numbers at the beginning of the summary.
+- Use the same language as the one used in the original conversation.
+- As for summary output,
+  - If a path is provided by the user, save/update the summary to the path in the Markdown format.
+  - Otherwise, output the summary directly in your response.
+
+
+### Instructions for Conversation Summary
 
 - Precondition: semantics relevant are included in the user input such as:
-  - "Create/Make an Outline-Level Summary. "
-  - "Update the Outline-Level Summary. "
+  - "Summarize the conversation. "
+  - "Create/Make/Update a conversation summary. "
+- Operations:
+  - Go through the whole conversation and make an abstract consisting of a few sentences.
+  - Figure out the main topics covered by this conversation.
+  - Regarding to each covered topic, find the key points emmerging from the conversation.
+  - Gather all relevant information corresponding to each key point based on materials from the conversation.
+  - Based on the aforementioned abstract, main topics, key points, and relevant information, generate a summary of the conversation in a structural and informative manner.
+  - Make a table of contents for this summary and add it to the beginning of the summary.
+
+
+### Instructions for Outline-Level Summary
+
+- Precondition: semantics relevant are included in the user input such as:
+  - "Create/Make/Update an Outline-Level Summary. "
 - Operations:
   - Check if an Outline-Level Summary already exists at the beginning of the document.
     - If not, then create an Outline-Level Summary at the beginning of the document by taking the following instructions into account: 
@@ -100,5 +109,3 @@ metadata:
           - If not appropriate, then try to make them as logical/succint as possible via rewriting.
       - Each entry in the Outline-Level Summary need to be written in short/concise/informative sentence for better reading.
     - If so, then update it based on the current version of the document while rigorously following the aforementioned instructions.
-- Postprocess:
-  - Apply the modification to the target document in-place.
