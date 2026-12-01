@@ -1,6 +1,6 @@
 ---
-name: ai-coding-context
-description: Set up a context for ai coding that tries to strike a balance between coding efficiency and cognitive load of code reading.
+name: design-pattern-context
+description: Set up a context for applying design patterns to coding
 license: MIT
 metadata:
   author: MARMOTatZJU
