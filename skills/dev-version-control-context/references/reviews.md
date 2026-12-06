@@ -20,25 +20,30 @@ An existing request labeled `WIP` or `Draft` indicates work in progress. Confirm
 For an important repository, use peer review and maintainer or lead approval when the team adopts that policy. Check behavior, tests, and whether collaborators can use the integrated change. Treat review as a quality check.
 
 - On GitHub, mark a checked file as **Viewed** when the diff is long. Recheck a viewed file if later changes affect it.
-- Submit the review when it is ready so the author receives the pending comments.
+- On GitHub, use **Comment** for feedback, **Approve** when the change is ready, or **Request changes** for a correction the author should make before merging. Select **Submit review** to publish the pending comments and the decision. The repository's rules determine whether the decision blocks a merge. [GitHub review decisions](https://docs.github.com/en/pull-requests/reference/pull-request-reviews)
 - Respond to each comment or make the requested correction. Resolve a thread when the issue is settled.
 - On GitLab, set the [assignee and reviewer](gitlab.md#assign-a-merge-request) when you open the request.
 
-If a cleanup touches many files, state the cleanup rule in the description and inspect the changes that remove behavior or documentation. Keep a related functional change in its own review when reviewers can verify the two independently.
+If a cleanup touches many files, state the cleanup rule in the description. Inspect deletions and edits that change runtime behavior. If a functional change can stand alone, give it a separate review. [Broad cleanup example](../assets/branch-examples.md#review-a-broad-cleanup)
 
-See [GitHub review controls](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request).
+When a comment describes a behavior defect, identify the input, the observed result, and the expected result. [Profiling flag review example](../assets/branch-examples.md#review-a-profiling-flag)
 
 ## Choose the integration method
 
-| Method | Select it when the repository needs | Result |
+The GitLab example shows three merge methods. With squashing disabled, they have these effects.
+
+| GitLab method | Select it when the repository needs | Result |
 | --- | --- | --- |
 | Merge commit | An explicit integration point. The source team preferred to preserve the branch boundary. | A merge commit records integration of the two tips. |
 | Semi-linear merge | A merge commit and a source branch that already contains the current target tip. | The forge checks that a fast-forward is possible, then records a merge commit. |
-| Fast-forward | A linear history and a target that is an ancestor of the source. | The target moves directly to the source tip. |
-| Squash | One combined change for the feature on the target. | The target receives a new commit for the combined changes. |
+| Fast-forward | The target can advance to the source tip without a new integration commit. | The target moves to the source tip, including any merges already in its ancestry. |
 
-Before a fast-forward or semi-linear merge, compare the current target and source tips with `git merge-base --is-ancestor <target> <source>`. If the tips diverged, follow the project's branch update procedure. For a squash, keep independent, testable commits during development. Before combining commits, verify the full change and account for people who use the original commit IDs. [Ancestry check example](../assets/branch-examples.md#check-whether-a-fast-forward-is-possible) · [Branch update procedure](branch-history.md)
+Before a fast-forward or semi-linear merge, compare the current target and source tips with `git merge-base --is-ancestor <target> <source>`. If the tips diverged, follow the project's branch update procedure. [Ancestry check example](../assets/branch-examples.md#check-whether-a-fast-forward-is-possible) · [Branch update procedure](branch-history.md)
 
-Check the current project settings for available merge methods, required checks, approvals, and branch protection. A squash merge and a merge that preserves the original commits produce different ancestry. If the forge cannot combine squash with the required merge method, prepare the intended history on an authorized branch before integration.
+### Decide whether to squash
 
-Use the team's protected-branch process for the default branch. Keep routine integration free of force pushes to the default branch, even if protection rules are absent or inactive. [GitLab merge methods](https://docs.gitlab.com/user/project/merge_requests/methods/)
+Keep commits independently testable during development. If the team wants one combined feature commit, test the full change before squashing. Account for collaborators who depend on the original commit IDs.
+
+In GitLab, check the project's squash setting as well as its merge method. Squashing with **Merge commit** can put both a squash commit and a merge commit on the target. If the hosting service lacks the required combination, prepare the intended history on an authorized branch before integration. [GitLab merge methods](https://docs.gitlab.com/user/project/merge_requests/methods/)
+
+Check required reviews, CI results, and protection rules before merging. Keep routine integration free of force pushes to the default branch, even if protection rules are absent or inactive.

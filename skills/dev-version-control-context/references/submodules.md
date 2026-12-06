@@ -1,41 +1,52 @@
 # Manage a Git submodule
 
 Use a submodule when another repository maintains the code or assets and the parent project needs a reproducible version.
-The dependency maintainers review their changes. The parent project reviews the selected version and tests it with the project.
-Large assets stay in the dependency history. A recursive clone still downloads the selected assets.
-The dependency retains its own files, ignore rules, issues, and review process. Report defects to its maintainers and update the parent pin when a fix is ready.
-Keep large images or models in a dedicated store or repository if appropriate. Before cleaning its history, preserve the availability of commits that any supported parent version pins.
+Dependency maintainers can review upstream changes on their own schedule. The parent reviewer checks the selected commit and tests its integration.
+The dependency retains its own files, ignore rules, and issues. Report defects to its maintainers and update the parent pin when a fix is ready.
 
-Use the project's dependency or build configuration to make a dependency importable. For Python, configure a package or the import path. For CMake, use a target's include directories. Copying source files into the parent makes their origin and updates harder to trace.
+Large assets stay in the dependency history. A recursive clone still downloads the selected assets.
+Keep large images or models in a dedicated store or repository if appropriate. Before cleaning its history, preserve the availability of commits that any supported parent version pins.
 
 ## Identify the recorded commit
 
-- The parent commit records a **gitlink**, a tree entry with mode `160000`. Read its pin with `git ls-tree HEAD -- "$path"`.
-- Read the new pin in the parent index with `git ls-files --stage -- "$path"`. This is the version the next parent commit will record.
-- Use `git submodule status -- "$path"`. A leading `-` marks an uninitialized submodule. A leading `+` indicates a checkout that differs from the index.
-- For an initialized submodule, use `git -C "$path" rev-parse HEAD` to read its current commit ID.
-- The parent file `.gitmodules` records the submodule path and clone URL. Read it to locate the dependency repository.
+The parent records a dependency commit as a **gitlink**, a tree entry with mode `160000`. From the parent root, choose the record that answers your question.
 
-See the [submodule examples](../assets/submodule-examples.md) for the source project's `.gitmodules` stanza and pin output.
+| Question | Where to look |
+| --- | --- |
+| What path and clone URL does the project declare? | Read the dependency's stanza in the parent file `.gitmodules`. |
+| Which commit does the current parent commit pin? | Run `git ls-tree HEAD -- "$path"`. A first addition has no entry here. |
+| Which commit will the next parent commit pin? | Inspect the staged gitlink with `git ls-files --stage -- "$path"`. |
+| Which commit is checked out locally? | For an initialized submodule, run `git -C "$path" rev-parse HEAD`. |
+
+Read `git submodule status -- "$path"` from the parent. A leading `+` means the checkout differs from the index. A leading `-` marks an uninitialized submodule. In its empty directory, `git -C "$path"` can operate on the parent repository. If the task needs the dependency checkout, initialize it before running commands there.
 
 ## Add or initialize a submodule
 
 1. Choose a repository URL that teammates and the build system can access.
 2. From the parent root, run `git submodule add <url> <path>`.
-3. Inspect the staged changes to `.gitmodules` and the gitlink. Commit them together when the task includes a commit.
+3. Inspect the staged changes to `.gitmodules` and the gitlink. [Example of a staged addition](../assets/submodule-examples.md#add-the-asset-repository)
+4. For a first addition, inspect the dependency tree at the staged pin. Check the files the parent will use. [First-addition review](../assets/submodule-examples.md#review-a-new-dependency)
+5. Run the parent check that uses the dependency. If the task includes a commit, commit the stanza and gitlink together.
 
 For a new clone that needs only shallow submodule history, use `git clone --recurse-submodules --shallow-submodules <parent-url>`.
 This requests depth one for the submodules. Add `--depth 1` only if the parent history should also be shallow.
 For an existing clone, run `git submodule update --init --recursive --checkout` to check out the recorded versions.
 
+## Use the dependency in the parent project
+
+Follow the repository's directory convention. The Git collaboration export shows code under `third_party/`. The submodule export puts research assets under `submodules/`.
+
+If a Python import or C++ include fails, check that the dependency is initialized at the expected pin. Then check the package or include path. Keep each source file in its owning repository so later fixes retain their history. [Python and CMake path examples](../assets/submodule-examples.md#use-code-from-the-pinned-checkout)
+
 ## Update and review a pin
 
-1. Inspect local changes inside the submodule with `git -C "$path" status --short --branch`. Preserve any local work before switching commits.
-2. Select a dependency commit that collaborators can fetch. If necessary, fetch it inside the submodule.
-3. Check out that commit with `git -C "$path" switch --detach <commit>`. A detached HEAD is normal for a pinned dependency.
-4. Inspect the dependency changes with `git diff --submodule=log -- "$path"`. If the history is shallow, fetch the missing history first.
-5. Run the parent project's check that uses the dependency.
-6. Stage the new pin with `git add -- "$path"`. Review it with `git diff --cached --submodule=log -- "$path"`.
+1. From the parent, run `git submodule status -- "$path"`. If it starts with `-`, run `git submodule update --init --checkout -- "$path"`.
+2. Inspect local changes with `git -C "$path" status --short --branch`. Preserve local work before switching commits.
+3. Select a dependency commit that collaborators can fetch. If necessary, fetch it inside the submodule.
+4. Check out that commit with `git -C "$path" switch --detach <commit>`. A detached HEAD is normal for a pinned dependency.
+5. Inspect the dependency changes with `git diff --submodule=log -- "$path"`. If the history is shallow, fetch the missing history first.
+6. Run the parent project's check that uses the dependency.
+7. Stage the new pin with `git add -- "$path"`. Review it with `git diff --cached --submodule=log -- "$path"`.
 
 The parent records a commit ID. Local edits inside the submodule require a separate dependency commit before the parent can use them.
 If you create that dependency commit, publish it to an authorized remote that collaborators can fetch before publishing the parent pin.
@@ -46,14 +57,14 @@ Use `git -C "$path" diff --stat "$old_pin" "$new_pin"` to see the dependency's f
 ## Remove or restore a submodule
 
 - **Remove the dependency from the project.** Inspect the submodule for local work. From the parent, run `git rm -- "$path"`.
-  Verify the staged removal of the gitlink and the corresponding entry in `.gitmodules`.
+  Verify the staged removal of the gitlink and the corresponding entry in `.gitmodules`. If the task includes a commit, commit both changes together.
 - **Release only the local checkout.** For a clean submodule, use `git submodule deinit -- "$path"`. The parent keeps the dependency.
-- **Restore the recorded checkout.** Inspect the pin in the parent index. Run `git submodule update --checkout -- "$path"`.
-  If local edits block the checkout, inspect the submodule diff and status before proceeding.
+- **Restore the recorded checkout.** Inspect the pin in the parent index. Run `git submodule update --init --checkout -- "$path"`.
+  Compare the dependency HEAD with that pin. Check the dependency's own status for remaining edits. If HEAD already matches, an ordinary update can succeed and leave tracked edits in place.
 
 A forced checkout can discard tracked edits and overwrite untracked files that obstruct checkout. Preserve any work the user needs first.
 Only if the user authorized discarding the affected work, run `git submodule update --checkout --force -- "$path"`.
-This restores the indexed pin. Unrelated untracked files can remain. Verify the submodule HEAD and status afterward.
+This restores the indexed pin. Unrelated untracked files can remain. Verify the submodule HEAD and status afterward. [Restore example](../assets/submodule-examples.md#restore-the-recorded-dependency-version) · [Git submodule update](https://git-scm.com/docs/git-submodule)
 
 ## Diagnose an interrupted add
 

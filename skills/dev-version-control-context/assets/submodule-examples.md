@@ -2,7 +2,7 @@
 
 ## Add the asset repository
 
-From the parent root:
+Run these commands from the parent root.
 
 ```sh
 git submodule add git@github.com:MARMOTatZJU/drltt-assets.git submodules/drltt-assets
@@ -17,7 +17,7 @@ M  .gitmodules
 A  submodules/drltt-assets
 ```
 
-Expected `.gitmodules` stanza:
+The source shows this `.gitmodules` stanza.
 
 ```ini
 [submodule "submodules/drltt-assets"]
@@ -25,23 +25,61 @@ Expected `.gitmodules` stanza:
     url = git@github.com:MARMOTatZJU/drltt-assets.git
 ```
 
-After committing the addition, the parent tree has a gitlink such as this one:
+After the addition is committed, the parent tree contains a gitlink like this one.
 
 ```text
 160000 commit 6da1beabdf770f0b64167a788c56225393aacf68    submodules/drltt-assets
 ```
 
+## Review a new dependency
+
+The source shows `waymax-visualization` added at `acd3e2` in the parent. Its initial dependency commit, tagged `v1.0.0`, adds 3,750 lines across 23 files.
+
+For a staged first addition, inspect the full tree at the new pin. This example assumes the submodule is initialized.
+
+```sh
+path=submodules/waymax-visualization
+new_pin=$(git rev-parse ":$path")
+git -C "$path" ls-tree -r --name-only "$new_pin"
+git -C "$path" show "${new_pin}:requirements.txt"
+```
+
+Here the selected commit is a root commit. To see what it introduced, run `git -C "$path" show --root --stat "$new_pin"`. For a later dependency commit, the tree listing still shows all files at the pin.
+
 ## Clone or initialize the dependency
+
+For a new clone, request shallow history for its submodules.
 
 ```sh
 git clone --recurse-submodules --shallow-submodules "$parent_url"
-# In an existing parent checkout:
+```
+
+From the root of an existing parent checkout, initialize the recorded dependencies.
+
+```sh
 git submodule update --init --recursive --checkout
+```
+
+## Use code from the pinned checkout
+
+The first-addition figure shows `waymax_viz/__init__.py` inside `submodules/waymax-visualization`. From the parent root, the following command shows where Python finds the package for this run.
+
+```sh
+PYTHONPATH="$PWD/submodules/waymax-visualization${PYTHONPATH:+:$PYTHONPATH}" \
+  python3 -c 'from importlib.util import find_spec; print(find_spec("waymax_viz"))'
+```
+
+Check that the reported `origin` ends in `submodules/waymax-visualization/waymax_viz/__init__.py`. If the command prints `None`, check the package directory in the pinned checkout.
+
+For a C++ header dependency, the Git collaboration export shows Eigen under `third_party/eigen`. If that checkout contains `Eigen/Core`, the following root-level CMake example lets an existing target named `reader` include `<Eigen/Core>`.
+
+```cmake
+target_include_directories(reader PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/eigen")
 ```
 
 ## Bump a pin from v1.0.0 to v1.1.0
 
-This example assumes the dependency working tree is clean and both tags are available.
+This example assumes an initialized, clean dependency checkout with both tags available.
 
 ```sh
 path=submodules/drltt-assets
@@ -94,4 +132,4 @@ git submodule status -- "$path"
 git -C "$path" status --short
 ```
 
-If local edits block the update, follow the [restore procedure](../references/submodules.md#remove-or-restore-a-submodule) before discarding any work.
+This example starts with an initialized submodule. A matching pin and a dirty working tree can coexist. The Word example uses a forced checkout to discard tracked edits at the pin. If edits remain after the ordinary update, use the [restore procedure](../references/submodules.md#remove-or-restore-a-submodule).

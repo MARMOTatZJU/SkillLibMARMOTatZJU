@@ -12,16 +12,24 @@ If the model and loss can proceed independently, use separate branches. Otherwis
 
 ## Inspect a patch before committing
 
+In the source's V2Xverse example, the author stages API documentation edits in five tracked files and leaves an unrelated training script untracked.
+
 ```sh
 git diff --stat
 git diff
 git add -p
+```
+
+At the prompt, use `y` for a hunk that belongs in the commit and `n` to leave a hunk for later. If one hunk mixes two changes, use `s` when Git offers to split it. For adjacent edits that still share a hunk, `e` lets you edit the patch to stage. Use `?` for the available choices.
+
+```sh
 git status --short
 git diff --cached
+git diff
 git log --graph --oneline --decorate
 ```
 
-After verifying the staged changes, use `git commit` or the message-file workflow.
+The staged diff should describe the API documentation change. Check the unstaged diff for deferred tracked edits. In this example, `git status --short` should still show `?? scripts/train_planner-single_gpu.sh`. Once the staged patch is correct, commit it.
 
 ## Test a commit with other work in the checkout
 
@@ -49,18 +57,20 @@ Verify both patches and the untracked files. Keep the stash if restoration needs
 
 ## Write a message in a file
 
-The source workflow uses a local scratch file named `m.txt`. Replace its contents with the final message before committing.
+The Word example uses `m.txt` to collect notes. The local draft calls the generated message file `commit-message.txt`. This example assumes the staged patch adds a training script and its input check.
 
 ```text
-[xyd/train] Add training script
+[xyd/train] Add the training script
 
-Load the dataset reader before model initialization.
-Add a test for a missing label in the training input.
+- Training script
+  - Load the dataset reader before model initialization.
+  - Reject samples with a missing label.
+    - Report the sample ID so the author can correct the dataset.
 ```
 
 ```sh
 git diff --cached
-git commit -F m.txt
+git commit -F commit-message.txt
 ```
 
 For a small change, a subject can stand alone. One example is `Reject dataset rows with missing labels`.

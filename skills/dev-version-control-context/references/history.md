@@ -2,6 +2,8 @@
 
 ## Recover a previous commit
 
+A reflog records local ref updates. Ordinary edits in the working tree create no reflog entry. If an amend reused the old subject, compare the two commit IDs and trees to find the content you need. [Git reflog](https://git-scm.com/docs/git-reflog)
+
 1. Use `git reflog` to locate the branch tip before an amend, rebase, pull, or branch deletion. If the branch still exists, inspect its reflog directly. If it was deleted, inspect the HEAD reflog for a checkout of the missing tip.
 2. Inspect the candidate with `git show <commit>`. Reflog entries are local and can expire.
 3. Give the verified commit an unused branch name with `git branch <recovery-branch> <commit>`.

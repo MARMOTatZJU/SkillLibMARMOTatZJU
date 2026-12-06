@@ -9,7 +9,7 @@
 
 ## Worked example
 
-For `input → module 1 → module 2 → module 3 → output`, module 1 handles the riskiest input conversion. Module 2 is a simple adapter and the algorithm is still changing.
+The source considers `input → module 1 → module 2 → module 3 → output`. Module 2 is simple and implementation speed matters. It selects two tests. Here is how the plan could look if module 1 converts the input.
 
 | Scope | Check |
 | --- | --- |
@@ -20,6 +20,11 @@ Add an independent check for module 2 or 3 if failures in that module become cos
 
 ## Compare search with test discovery
 
-The source screenshots show Python checks for the bicycle model, trajectory tracking, random walks, reference lines, and SB3 training and evaluation. The search also finds `test_sb3_jit_module` in `sb3_export.py`. A name match in that file alone does not establish that pytest collects it. Check `python -m pytest --collect-only -q`.
+| Source search | What the screenshot shows | How to verify coverage |
+| --- | --- | --- |
+| Python search for `def test_` | 11 matches in 7 files. They include the bicycle model, trajectory tracking, random walks, reference lines, and SB3 training and evaluation. | Run `python -m pytest --collect-only -q`. The search finds `test_sb3_jit_module` in `sb3_export.py`, outside pytest's default test filename patterns. |
+| C++ search for `TEST(` under `sdk/drltt-sdk` | 5 declarations in 4 files. They cover Protobuf body-state operators, the bicycle model, trajectory tracking, and policy inference. | Build the test executables. Check `ctest --test-dir build -N` for the intended cases, such as `EnvironmentsTest.TrajectoryTrackingTest` and `PolicyInferenceTest.ForwardTest`. |
 
-The C++ search under `sdk/drltt-sdk` shows Protobuf body-state operators, the bicycle model, trajectory tracking, and policy inference. Examples are `EnvironmentsTest.TrajectoryTrackingTest` and `PolicyInferenceTest.ForwardTest`. Build the registered targets, then check `ctest --test-dir build -N`.
+## Interpret the two bicycle-model tests
+
+The Python example checks two parameter bounds after setting the model state. The C++ example calls `Step` once and checks that it completes. Both can pass while the implementations produce different trajectories. To check parity, give both implementations the same inputs and compare their outputs. [Fixture and parity examples](test-data-examples.md#compare-the-python-and-c-paths)

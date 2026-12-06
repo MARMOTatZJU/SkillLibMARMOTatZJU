@@ -10,16 +10,23 @@ Identify the behavior that can fail and the result that proves it works. Use the
 
 ## Design and run tests
 
-- Select coverage or decide when to run tests. [Test strategy](references/strategy.md)
-- Write, collect, or run Python tests. [pytest](references/pytest.md)
-- Discover C++ tests or configure a checkpoint path. [GoogleTest and CTest](references/googletest.md)
-- Pin fixtures or compare Python and C++ results. [Test data and parity](references/test-data.md)
+| Task or symptom | Guide |
+| --- | --- |
+| Choose coverage for a changing research pipeline or a refactor | [Test strategy](references/strategy.md) |
+| Write or collect a Python test | [pytest](references/pytest.md) |
+| Build a C++ test or find out why CTest omitted it | [GoogleTest setup](references/googletest.md) · [Missing cases](references/googletest.md#trace-a-missing-case) |
+| Supply a model checkpoint or other shared fixture | [Pin test data](references/test-data.md#pin-the-test-data) · [Configure the C++ fixture path](references/googletest.md#supply-a-fixture-path) |
+| Compare Python and C++ inference or trajectory outputs | [Shape, tolerance, and pass-ratio checks](references/test-data.md#check-python-and-c-parity) |
 
 ## Automate checks and releases
 
-- Configure jobs, checkout, triggers, cancellation, or publication. [GitLab pipelines](references/gitlab-pipelines.md)
-- Register a runner or diagnose job execution. [GitLab runners](references/gitlab-runners.md)
-- Mirror a GitHub repository and report CI status back to GitHub. [GitHub integration](references/github-integration.md)
+| Task or symptom | Guide |
+| --- | --- |
+| Order build and test jobs, pass artifacts, or publish a release | [GitLab pipelines](references/gitlab-pipelines.md) |
+| A push creates zero or duplicate pipelines | [Pipeline triggers](references/gitlab-pipelines.md#choose-when-jobs-run) |
+| A job stays pending or fails during checkout | [Runner diagnosis](references/gitlab-runners.md#diagnose-a-pending-or-failed-job) |
+| Set up a Docker runner | [Executor and registration](references/gitlab-runners.md) |
+| Connect a GitHub repository or investigate a missing GitHub status | [GitHub integration](references/github-integration.md) |
 
 Report the commands you ran, the observed results, and any check you could not complete. For CI, confirm that the pipeline and job ran against the intended commit.
 

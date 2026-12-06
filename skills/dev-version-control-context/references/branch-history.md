@@ -3,34 +3,46 @@
 For a private branch, a rebase can place its commits on the current target branch. A rebase can change commit IDs that teammates use.
 Before rewriting shared history, establish who depends on those IDs and whether the user authorized the rewrite.
 
+## Update a feature branch
+
 Fetch explicitly when you need to choose how to integrate changes. `git pull` fetches and then integrates by merge or rebase, according to its options and configuration. Use `git fetch --prune <remote>` if you also want to remove stale remote-tracking refs. Compare the local and remote-tracking branches with `git branch -va` and `git status --short --branch`.
 
-Repeated target-to-feature merges can make a short feature's history difficult to follow. For a private branch, rebase when the team's workflow calls for a linear series. A merge keeps the existing commits and may add a two-parent merge commit.
+Repeated target-to-feature merges can make a short feature's history difficult to follow. A later fast-forward preserves those merge commits. For a private branch, rebase when the team's workflow calls for a linear series. [Source graph before and after integration](../assets/branch-examples.md#read-a-feature-that-already-merged-main)
 
 1. Fetch the target branch when a remote supplies it. Inspect both tips with `git log --graph --oneline --decorate <target> HEAD`.
-2. Before a private rebase, create a local backup branch at the old tip. Choose an unused name.
+2. Before a private rebase, save the old tip under an unused local ref. With `--update-refs` or `rebase.updateRefs` enabled, Git can move a backup branch along with the feature. A ref under `refs/backup/` keeps the old tip. [Backup example](../assets/history-examples.md#edit-or-sync-a-branch)
 3. From the clean feature branch, run `git rebase <target>` if the repository uses this workflow.
-4. If Git reports a conflict, use `git status` to identify the operation and affected files.
-5. Inspect both changes and their common base. For a shared interface, establish the intended behavior with its owner when the code is ambiguous.
-6. Edit each affected file to preserve the intended behavior. Check the callers of any changed interface.
-7. Stage the resolved paths. Inspect the staged patch. Continue the active operation with `git rebase --continue` or `git merge --continue`.
-8. Compare the final diff with the target. Run the tests for both affected behaviors.
-
-During a rebase, Git uses “ours” for the rebased history and “theirs” for the commit it is replaying. Inspect the content before choosing a side.
-If the resolution is uncertain, pause the operation. To abandon the attempt, use the abort command for the active operation.
+4. If Git stops at a conflict, [resolve the affected paths](#prevent-and-resolve-conflicts).
+5. After the rebase, compare the final diff with the target and run the checks for both changes.
 
 ## Prevent and resolve conflicts
 
-Assign parallel work to different components or sequence related changes in the same component. Communicate schema, interface, and architecture changes before integration. Where the design supports it, use stable extension points so contributors can add new behavior without editing the same code. A factory can provide that boundary when a project already uses it.
+Assign parallel work to separate components when possible. Sequence overlapping work and discuss schema or interface changes with their owners before integration. An existing extension point, such as a factory, can let contributors add behavior without editing the same implementation.
 
-Distinguish overlapping edits from a modify/delete conflict. Inspect the common base and both changes. Keep the current change, keep the incoming change, or combine the two according to the intended behavior. An editor's **Accept Both** action inserts both texts. Review the resulting code for duplicate definitions and invalid combinations.
+Use `git status` to identify the active operation. Inspect the affected path with `git ls-files -u -- <path>`. Stage 1 is the base, stage 2 is the current side, and stage 3 is the incoming side. During rebase, stage 2 contains the rebased history and stage 3 contains the commit being replayed.
 
-If a conflict affects a shared schema or interface, consult the responsible contributor. Regenerate derived files if the project requires it. Test behavior on both sides after the integration. For a cherry-pick, continue with `git cherry-pick --continue` after staging the resolved paths.
-Use `git ls-files -u -- <path>` if the editor labels are ambiguous. Stage 1 is the common base, stage 2 is the current side of the active operation, and stage 3 is the incoming side. A stage can be absent if that side lacks the file. See the [schema conflict example](../assets/history-examples.md#inspect-a-schema-conflict).
+| Conflict | How to resolve the path |
+| --- | --- |
+| Both sides edited the same lines | Compare the base and both versions. Select or combine the intended changes, then run `git add -- <path>`. **Accept Both** inserts both texts and can duplicate instructions or definitions. |
+| One side deleted a file and the other edited it | The deleted side has no stage entry. Check the file's callers and confirm whether the deletion was intentional. To keep the file, edit it and run `git add -- <path>`. To accept the deletion, run `git rm -- <path>`. |
+
+For a shared schema, confirm the field contract with the responsible contributor and regenerate any required bindings. If the intended result remains unclear, pause before continuing. [README conflict](../assets/history-examples.md#resolve-overlapping-readme-edits) · [Schema conflict](../assets/history-examples.md#inspect-a-schema-conflict)
+
+Review the staged patch. Check that `git diff --name-only --diff-filter=U` lists no remaining paths. Use the command for the operation shown by `git status` to continue or abandon it.
+
+| Operation | Continue after staging | Abandon the attempt |
+| --- | --- | --- |
+| Merge | `git merge --continue` | `git merge --abort` |
+| Rebase | `git rebase --continue` | `git rebase --abort` |
+| Cherry-pick | `git cherry-pick --continue` | `git cherry-pick --abort` |
+
+When the operation finishes, test the behaviors that each contributor intended to preserve.
 
 ## Edit a private commit series
 
-Create a backup ref at the old tip before an interactive rebase. Verify the target and inspect the todo list for `git rebase -i <base>`. Use `reword` to change a message and `edit` to amend a commit. Use `fixup` to fold a patch into the preceding commit without retaining the patch's message. Use `squash` to combine the messages. Order a fixup after the commit it belongs to and keep prerequisites earlier in the series.
+In a linear series, select the parent of the oldest commit you want to edit as the base for `git rebase -i <base>`. The todo list runs from oldest to newest. A message change gives that commit and its replayed descendants new IDs. [Three-commit example](../assets/history-examples.md#edit-the-last-three-commits)
+
+Use `reword` to change a message and `edit` to amend a commit. Use `fixup` to fold a patch into the preceding commit and keep the preceding message. Use `squash` to combine the messages. Order a fixup after the commit it belongs to and keep prerequisites earlier in the series.
 
 Inspect the final series and test it before any authorized push. For an existing remote branch, check who uses it before rewriting its published history.
 

@@ -1,53 +1,41 @@
 # Branch history examples
 
-## Hand off a tested slice
-
-The experiment branch contains a dataset reader, its test, and unfinished model changes. The reader and test are separate commits. Identify their IDs by inspecting the changes.
-
-```sh
-git log --reverse --topo-order main..experiment
-git worktree add -b handoff/dataset-reader ../reader-handoff main
-cd ../reader-handoff
-git cherry-pick "$reader_commit" "$reader_test_commit"
-git diff main...HEAD
-python3 -m unittest discover -v
-```
-
-For a contiguous linear series, the source form `git cherry-pick commit_a^..commit_b` includes both endpoints. Inspect the intended series before applying it:
-
-```sh
-git log --reverse --topo-order --oneline "${first_commit}^..${last_commit}"
-git cherry-pick "${first_commit}^..${last_commit}"
-```
-
-For an unstaged tracked patch to one file, set `patch_file` to an absolute path outside the source checkout. Write the patch from the source checkout. Check it in the receiving checkout before applying.
-
-```sh
-git diff -- src/dataset.py > "$patch_file"
-git -C "$receiving_checkout" apply --check "$patch_file"
-git -C "$receiving_checkout" apply "$patch_file"
-```
-
 ## Edit or sync a branch
 
-Before a private rebase, create a local backup ref at the old tip. This example assumes `origin/main` is the intended target.
+This example assumes a clean private branch and `origin/main` as its target. Save the old tip outside the local branch namespace so it survives a rebase that updates branch refs.
 
 ```sh
 git fetch --prune origin
 git branch -va
 git status --short --branch
 git log --graph --oneline --decorate origin/main HEAD
-git branch backup/dataset-before-rebase HEAD
+git update-ref refs/backup/dataset-before-rebase HEAD ''
+```
+
+The empty final argument requires an unused ref name. If the name exists, choose a new one and verify that the backup succeeded before continuing. [Git update-ref](https://git-scm.com/docs/git-update-ref)
+
+```sh
 git rebase -i origin/main
 ```
 
-A fixup goes immediately after the commit it corrects. If you use `edit`, amend the selected commit and continue.
+### Edit the last three commits
+
+For a local edit to the last three commits of a linear branch, first save the old tip as above. This example assumes the oldest of the three has a parent.
+
+```sh
+git log --reverse --oneline HEAD~3..HEAD
+git rebase -i HEAD~3
+```
+
+The todo list starts with the oldest of the three. Here the error-message fix belongs to the reader commit. Keep the input-order test separate.
 
 ```text
 pick a1b2c3d Add dataset reader
 fixup d4e5f6a Correct reader error message
 pick b1c2d3e Test input order
 ```
+
+### Compare rebase and merge
 
 The graph for a private rebase and a merge starts from the same split:
 
@@ -77,6 +65,12 @@ B---M---R'---E' experiment
 ```
 
 Compare the expected refs with `git branch -v`.
+
+## Resolve overlapping README edits
+
+In the Word example, both sides contain a tutorial link and the same workspace link. The tutorial URL differs, and one side adds an attribution line. Accepting both blocks would leave readers with two tutorial URLs and two copies of the workspace link.
+
+Check which tutorial URL the project uses. Keep the workspace link once. Preserve the attribution if it belongs in the final README. After staging the resolution, read the rendered paragraph and check its links.
 
 ## Inspect a schema conflict
 
@@ -129,7 +123,13 @@ After an amend, the HEAD reflog can show the previous commit even if the ordinar
 ```sh
 git show 0b97530
 git branch recovery/reader-before-amend 0b97530
-git blame -- src/dataset.py
+git diff recovery/reader-before-amend 8a2ca77
+```
+
+In the source's README example, neighboring instructions have different authors and dates. To identify who last changed an instruction, limit the blame output to the relevant lines. Inspect the returned commit for context.
+
+```sh
+git blame -L 59,63 HEAD -- README.md
 ```
 
 ## Tag a release

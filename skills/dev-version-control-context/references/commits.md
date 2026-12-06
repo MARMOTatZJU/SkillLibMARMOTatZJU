@@ -5,12 +5,12 @@ Existing staged changes can enter the next commit. Unstaged changes can make an 
 - Group a behavior change with the tests and interface changes it requires. Separate independent changes that a teammate might need earlier.
 - Keep each commit buildable and testable with its prerequisites. Small commits make selective transfer, interactive rebase, debugging, and review easier.
 
-For a worked split of dataset, model, and loss changes and a pre-commit sequence, see the [commit examples](../assets/commit-examples.md).
+For a worked split of dataset, model, and loss changes, see the [research feature example](../assets/commit-examples.md#split-a-research-feature).
 
 ## Check what will enter the commit
 
 1. Run `git diff --stat` to identify the modified tracked files. Run `git diff` to inspect their unstaged changes.
-2. Run `git add -p` for mixed tracked changes. Stage reviewed new files by path. Use explicit paths or hunks when broad staging would capture unrelated work.
+2. Run `git add -p` for mixed tracked changes. Split a hunk if it contains two purposes. Stage reviewed new files by path. [Interactive staging example](../assets/commit-examples.md#inspect-a-patch-before-committing)
 3. Run `git status` to check staged, unstaged, and untracked files. Run `git diff --cached` to inspect the exact staged patch.
 4. Inspect `git log --graph --oneline --decorate` to confirm the branch and its recent history.
 5. Run the project's focused pre-commit checks.
@@ -21,14 +21,22 @@ If you choose the source's stash workflow, see the [commit isolation example](..
 
 ## Write a message that works in a one-line view
 
-Name the action and the affected behavior in the subject. Follow any repository prefix or topic convention. The source team sometimes used an author and topic prefix such as `[xyd/train]`. Git records authorship separately, so use a prefix when the project expects it.
+Name the action and the affected component or behavior in the subject. Follow the repository's prefix or topic convention. The source team sometimes used an author and topic prefix such as `[xyd/train]`. Git also records authorship in the commit metadata.
 
 Aim for a subject of at most 50 characters and body lines of at most 72 where the repository has no format. Separate the subject from the body with a blank line. Omit the body if the subject is sufficient. Otherwise cover the main changes and why they matter. Check the subject on its own as it will appear in `git log --oneline` and an interactive rebase list.
 
-If you found a change through `git blame`, use its commit ID to read the subject and body with `git show`. A clear subject still helps when the editor shows only the subject beside each blamed line.
+Apply the core ASD-STE100 writing practices to the message. Use a direct verb and a consistent name for each component. Preserve identifiers, units, and conditions that change the meaning.
 
-If you use a message file, record one item per planned change. Update the items while staging hunks. Consolidate the body, then write the subject. Keep a personal scratch file outside the repository or exclude it through `.git/info/exclude`. If the team shares the convention, use its agreed `.gitignore` rule. Use `git commit -F <message-file>` after checking the staged patch. The source uses `m.txt` for this workflow.
+If the body needs a hierarchy, put the core change and affected component, system, or dependency in the first two levels. Use at most three levels. Reserve the third for a detail that explains the behavior or its reason. Control total length by grouping related implementation details. Keep every significant change visible.
 
-If Git opens an editor you cannot use, select one for the command with `git -c core.editor=vim commit`. Change a broader editor setting only when requested.
+If you found a change through `git blame`, use its commit ID to read the subject and body with `git show`.
 
-Use the [commit message template](../assets/commit-message.txt) for a message with a body.
+## Prepare a message file
+
+1. Record one item per planned change. Update the items as you stage and inspect hunks.
+2. Consolidate the body, then write the subject. Compare the message with the staged patch.
+3. For a generated message file, save the result as `commit-message.txt` unless the user specifies another destination. If the user requests inline text, return it there.
+
+The Word example uses `m.txt` as a personal scratch file. Keep scratch files outside the repository or use `.git/info/exclude`. Use a shared `.gitignore` rule if the team maintains one. When the task includes committing, run `git commit -F <message-file>` after checking the staged patch. To select an editor for one commit, use `git -c core.editor=vim commit`.
+
+See the [message template](../assets/commit-message.txt) and [worked message](../assets/commit-examples.md#write-a-message-in-a-file). To prepare a message from several existing commits, use the [merge-message guide](merge-messages.md).

@@ -10,13 +10,13 @@ Continuous integration checks changes as they enter a shared repository. Continu
 4. Use `needs` if a job can start after specific predecessors finish. Keep dependencies acyclic. For each predecessor, identify whether the job needs its result, an artifact, or both.
 5. Preserve useful logs and reports as artifacts. Set retention to match how long the team needs them.
 
-The source uses parallel jobs for Python, C++, and documentation checks. It also uses dedicated build and test scripts below `cicd/`. See the [GitLab CI template](../assets/gitlab-ci.yml) and the [pipeline examples](../assets/pipeline-examples.md). [GitLab pipeline architectures](https://docs.gitlab.com/ci/pipelines/pipeline_architectures/)
+For the source's Python, C++, and documentation checks, see the [single-stage GitLab CI template](../assets/gitlab-ci.yml). For jobs that share build prerequisites, see the [stage and dependency graphs](../assets/pipeline-examples.md#read-a-job-dependency-graph). [GitLab pipeline architectures](https://docs.gitlab.com/ci/pipelines/pipeline_architectures/)
 
-Check each release job's full gate if you replace stage barriers with `needs`. A release job can require successful tests and still fetch its binary directly from the build that produced it. If a release requires both test paths, make both explicit. [GitLab `needs` and artifacts](https://docs.gitlab.com/ci/yaml/#needsartifacts)
+When replacing stage barriers with `needs`, trace the release job back to each required test. Fetch the binary from the job that built it. See the [release job example](../assets/pipeline-examples.md#gate-a-release-on-its-artifact-and-test). [GitLab `needs` and artifacts](https://docs.gitlab.com/ci/yaml/#needsartifacts)
 
 ## Check the right commit
 
-Use GitLab Runner's source checkout to test the pipeline commit. Check `CI_COMMIT_SHA` when a branch result is unexpected. An extra clone or branch checkout inside a job can select newer code and add network or authentication failures.
+Use GitLab Runner's source checkout to test the pipeline commit. If a result appears to belong to another revision, compare `git rev-parse HEAD` in the job with `CI_COMMIT_SHA`. An extra clone or branch checkout inside a job can select newer code and add network or authentication failures.
 
 For nested fixture or dependency submodules, set `GIT_SUBMODULE_STRATEGY: recursive` where the jobs need it. If several submodules can clone in parallel, consider the source's `GIT_SUBMODULE_UPDATE_FLAGS: "--jobs 4"` after checking host capacity. Give the job access to the pinned commits and configure URLs for the runner's network. For a same-instance private submodule that uses the job token, check the triggering user's access to the dependency and the dependency project's job-token settings. [GitLab submodule checkout](https://docs.gitlab.com/ci/runners/git_submodules/)
 

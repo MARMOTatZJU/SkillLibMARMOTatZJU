@@ -11,7 +11,9 @@ Tests catch crashes, exceptions, missing return values, shape mismatches, and in
 
 Research code changes quickly. Increase coverage where results affect experiments, where interfaces are stable, and where failures are difficult to diagnose. A short-lived experiment can start with a focused test and an end-to-end check. Add separate checks when a specific component becomes a source of failures.
 
-See the [test plan template](../assets/test-plan.md) for the source's three-module example and a checklist for a new change.
+If both unit and end-to-end suites become substantial, give them separate directories so contributors can run and maintain each suite independently.
+
+See the [test plan template](../assets/test-plan.md) for the three-module example. For a cross-language check, compare [what each bicycle-model test actually measures](../assets/test-plan.md#interpret-the-two-bicycle-model-tests).
 
 ## Run at Git boundaries
 

@@ -11,7 +11,7 @@ Favor a readable graph. A clear commit subject and an intentional merge commit h
 Review long-lived branches with their owners. Find a tested slice to integrate or agree on the remaining work. If the team uses an inactivity deadline, confirm its policy and check for unpublished commits before removing a branch.
 The source mentions a one-month inactivity deadline as an example from stricter teams. Use it as a prompt to review stale work when it matches the project policy.
 
-For a short feature branch and a Gitflow diagram, see the [branch examples](../assets/branch-examples.md).
+For a short feature branch and a Gitflow branch table, see the [branch examples](../assets/branch-examples.md). To push or check previous development branches across several repositories, use the [batch procedure](repository-batches.md).
 
 ## Inspect Git state
 
