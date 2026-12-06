@@ -23,6 +23,10 @@ Refer to [Runtime](references/runtime.md).
 
 Refer to [Version Control](references/version-control.md)
 
+Explore the skill `$dev-version-control-context`.
+
 # Testing
 
 Refer to [Testing](references/testing.md)
+
+Explore the skill `$dev-testing-context`.
