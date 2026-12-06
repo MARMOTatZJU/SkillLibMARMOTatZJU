@@ -1,12 +1,30 @@
 # Code Scan
 
-workflow
+## workflow
 
 - [ ] documentation analyzing
+  - scope:
+    - dependencies/runtime/troubleshots
+    - repository-level layout/component structure
+    - sample demos/runnable usage cases
+    - interface/TOC of APIs
+    - etc.
 - [ ] code scan
-  - in a (Breadth-First Search) BFS manner
-    - from entry point
-    - control the scan range,  no need to make a full scan
+  - scope:
+    - scripts:
+      - launching command
+      - argument description (typically for a CLI call with the argument `--help`)
+    - object-level inventory
+      - classes/functions/global variables/arguments/meta-programming/etc.
+      - inline docstring/inline documentations
+    - testing type/testing coverage/test cases
+    - coding style/quality
+    - etc.
+  - strategy
+    - scan in a (Breadth-First Search) BFS manner
+      - from entry point such as
+        - sample demo/runnable usage cases
+      - control the scan range, no need to make a full scan if the code repository is too large
 
 # Coding
 

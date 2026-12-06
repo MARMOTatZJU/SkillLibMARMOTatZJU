@@ -19,6 +19,10 @@ Refer to [Documentation](references/documentation.md).
 
 Refer to [Runtime](references/runtime.md).
 
+# Coding
+
+Refer to [Coding](references/coding.md).
+
 # Version Control
 
 Refer to [Version Control](references/version-control.md)
